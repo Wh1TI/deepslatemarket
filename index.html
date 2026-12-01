@@ -1,0 +1,612 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>DEEPSLATE MARKET</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#12141a; --panel:#1a1d24; --panel-2:#22262f;
+  --border:rgba(255,255,255,.08); --border-hi:rgba(255,255,255,.14);
+  --text:#e8eaee; --text-dim:#8a91a0;
+  --accent:#4aedd9; --gold:#e6c35c; --danger:#e05a5a;
+  --radius:8px; --radius-sm:6px;
+  --tex-bg:url('https://raw.githubusercontent.com/InventivetalentDev/minecraft-assets/1.20.1/assets/minecraft/textures/block/deepslate.png');
+}
+*{box-sizing:border-box;margin:0;padding:0;image-rendering:pixelated}
+body{font-family:'Inter',system-ui,sans-serif;font-size:14px;color:var(--text);
+  background-color:var(--bg);
+  background-image:linear-gradient(rgba(18,20,26,.94),rgba(18,20,26,.94)),var(--tex-bg);
+  background-size:auto,64px 64px;min-height:100vh;padding-bottom:40px;line-height:1.45}
+button,input,select,textarea{font-family:inherit;font-size:inherit;color:inherit;border:none;background:none}
+button{cursor:pointer}
+input,textarea,select{cursor:text}
+
+header{position:sticky;top:0;z-index:100;
+  background:rgba(15,17,21,.55);backdrop-filter:blur(14px) saturate(120%);
+  -webkit-backdrop-filter:blur(14px) saturate(120%);
+  border-bottom:1px solid var(--border);padding:0 4%;height:64px;
+  display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:20px}
+.logo{display:flex;align-items:center;gap:10px;white-space:nowrap;user-select:none}
+.logo img{width:32px;height:32px;image-rendering:pixelated;border-radius:4px}
+.logo span{font-weight:700;font-size:15px;letter-spacing:.2px}
+.logo b{color:var(--accent)}
+.search{position:relative;max-width:560px;width:100%;justify-self:center}
+.search input{width:100%;padding:9px 14px 9px 38px;font-size:14px;
+  background:rgba(255,255,255,.04);border:1px solid var(--border);border-radius:var(--radius);
+  color:var(--text);outline:none;transition:border-color .15s,background .15s}
+.search input::placeholder{color:var(--text-dim)}
+.search input:focus{border-color:var(--accent);background:rgba(255,255,255,.06)}
+.search .ic{position:absolute;left:12px;top:50%;transform:translateY(-50%);color:var(--text-dim);font-size:14px;pointer-events:none}
+.actions{display:flex;gap:8px;align-items:center}
+
+.btn{height:38px;padding:0 14px;border-radius:var(--radius-sm);font-size:13px;font-weight:600;white-space:nowrap;
+  display:inline-flex;align-items:center;gap:8px;border:1px solid var(--border);
+  background:rgba(255,255,255,.04);color:var(--text);transition:background .15s,border-color .15s}
+.btn:hover{background:rgba(255,255,255,.08);border-color:var(--border-hi)}
+.btn:active{background:rgba(255,255,255,.05)}
+.btn.primary{background:var(--accent);color:#07130f;border-color:var(--accent)}
+.btn.primary:hover{background:#63f2e2;border-color:#63f2e2}
+.btn .ic{width:16px;height:16px;image-rendering:pixelated;flex-shrink:0}
+
+.filters-wrap{max-width:1320px;margin:0 auto;padding:20px 4% 0;position:relative;z-index:1}
+.filters{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:20px}
+.chip{display:inline-flex;align-items:center;gap:7px;padding:7px 11px;font-size:13px;font-weight:500;
+  color:var(--text-dim);background:rgba(255,255,255,.03);border:1px solid var(--border);border-radius:var(--radius-sm);
+  transition:color .12s,background .12s,border-color .12s;user-select:none}
+.chip:hover{color:var(--text);background:rgba(255,255,255,.06)}
+.chip img{width:18px;height:18px;image-rendering:pixelated;flex-shrink:0;opacity:.9}
+.chip.active{color:#07130f;background:var(--accent);border-color:var(--accent);font-weight:600}
+.chip.active img{opacity:1}
+.chip .n{font-size:11px;opacity:.6;margin-left:2px}
+
+main{max-width:1320px;margin:0 auto;padding:0 4% 30px;position:relative;z-index:1}
+.board{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:14px}
+.lot{background:var(--panel);border:1px solid var(--border);border-radius:var(--radius);padding:12px;position:relative;
+  display:flex;flex-direction:column;gap:10px;transition:border-color .15s,transform .12s}
+.lot:hover{border-color:var(--border-hi);transform:translateY(-1px)}
+.lot .row-top{display:flex;gap:10px;align-items:flex-start}
+.lot .icon{width:56px;height:56px;flex-shrink:0;background:rgba(255,255,255,.04);
+  border:1px solid var(--border);border-radius:var(--radius-sm);
+  display:flex;align-items:center;justify-content:center;position:relative}
+.lot .icon img{width:36px;height:36px;image-rendering:pixelated;object-fit:contain}
+.lot .rarity{position:absolute;top:-2px;left:-2px;width:8px;height:8px;border-radius:50%;border:1px solid var(--bg)}
+.lot.rarity-common .rarity{background:#8a91a0}
+.lot.rarity-uncommon .rarity{background:#38c172}
+.lot.rarity-rare .rarity{background:var(--accent)}
+.lot.rarity-epic .rarity{background:#a674ff}
+.lot.rarity-legendary .rarity{background:var(--gold)}
+.own-tag{position:absolute;top:8px;right:8px;font-size:9px;font-weight:700;letter-spacing:.4px;
+  color:var(--accent);background:rgba(74,237,217,.1);border:1px solid rgba(74,237,217,.3);
+  padding:2px 5px;border-radius:4px}
+.lot .meta{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+.lot .name{font-size:14px;font-weight:600;color:var(--text);line-height:1.25;
+  display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.lot .seller{font-size:12px;color:var(--text-dim)}
+.lot .coords{font-size:11px;color:var(--text-dim);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.lot .row-bottom{display:flex;justify-content:space-between;align-items:center;gap:8px;
+  padding-top:10px;border-top:1px solid var(--border)}
+.lot .price{display:inline-flex;align-items:center;gap:5px;font-size:13px;font-weight:700;color:var(--gold);font-variant-numeric:tabular-nums}
+.lot .price img{width:14px;height:14px;image-rendering:pixelated}
+.take-btn{height:30px;padding:0 10px;font-size:12px;font-weight:600;border-radius:var(--radius-sm);
+  border:1px solid var(--accent);background:transparent;color:var(--accent);transition:background .15s,color .15s}
+.take-btn:hover{background:var(--accent);color:#07130f}
+.del-btn{height:30px;width:30px;border-radius:var(--radius-sm);border:1px solid rgba(224,90,90,.4);
+  background:rgba(224,90,90,.08);color:var(--danger);
+  display:flex;align-items:center;justify-content:center;font-size:14px}
+.del-btn:hover{background:rgba(224,90,90,.2)}
+.empty{grid-column:1/-1;text-align:center;padding:50px 20px;color:var(--text-dim);
+  border:1px dashed var(--border);border-radius:var(--radius)}
+.empty .big{font-size:36px;opacity:.4;margin-bottom:10px}
+</style>
+</head>
+<style>
+.modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,.6);backdrop-filter:blur(4px);
+  opacity:0;pointer-events:none;transition:opacity .2s;z-index:220}
+.modal-overlay.open{opacity:1;pointer-events:auto}
+.modal{position:fixed;top:50%;left:50%;transform:translate(-50%,-50%) scale(.96);
+  width:640px;max-width:94vw;max-height:90vh;background:var(--panel);border:1px solid var(--border);
+  border-radius:12px;z-index:230;opacity:0;pointer-events:none;transition:opacity .18s,transform .18s;
+  display:flex;flex-direction:column;overflow:hidden;box-shadow:0 24px 60px rgba(0,0,0,.55)}
+.modal.open{opacity:1;pointer-events:auto;transform:translate(-50%,-50%) scale(1)}
+.modal-head{padding:16px 20px;border-bottom:1px solid var(--border);
+  display:flex;justify-content:space-between;align-items:center;flex-shrink:0}
+.modal-head h3{font-size:15px;font-weight:700;color:var(--text)}
+.modal-head h3 span{color:var(--accent)}
+.modal-close{width:30px;height:30px;border-radius:var(--radius-sm);background:rgba(255,255,255,.04);
+  border:1px solid var(--border);color:var(--text-dim);
+  display:flex;align-items:center;justify-content:center;font-size:14px}
+.modal-close:hover{background:rgba(224,90,90,.15);color:var(--danger);border-color:rgba(224,90,90,.4)}
+.modal-body{padding:20px;overflow-y:auto;display:flex;flex-direction:column;gap:14px}
+.field{display:flex;flex-direction:column;gap:6px}
+.field label{font-size:11px;font-weight:600;color:var(--text-dim);text-transform:uppercase;letter-spacing:.5px}
+.field input,.field select,.field textarea{padding:9px 12px;font-size:14px;background:rgba(255,255,255,.04);
+  border:1px solid var(--border);border-radius:var(--radius-sm);color:var(--text);outline:none;width:100%;transition:border-color .15s}
+.field input:focus,.field select:focus,.field textarea:focus{border-color:var(--accent)}
+.field textarea{resize:vertical;min-height:56px}
+.row-3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px}
+.row-2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.icon-grid{display:grid;grid-template-columns:repeat(8,1fr);gap:6px;padding:8px;
+  background:rgba(0,0,0,.25);border:1px solid var(--border);border-radius:var(--radius-sm);max-height:160px;overflow-y:auto}
+.icon-cell{aspect-ratio:1;border-radius:5px;background:rgba(255,255,255,.03);border:1px solid transparent;
+  display:flex;align-items:center;justify-content:center;transition:border-color .12s}
+.icon-cell:hover{border-color:var(--border-hi)}
+.icon-cell.sel{border-color:var(--accent);background:rgba(74,237,217,.1)}
+.icon-cell img{width:22px;height:22px;image-rendering:pixelated}
+.modal-foot{padding:14px 20px;border-top:1px solid var(--border);
+  display:flex;justify-content:flex-end;gap:8px;flex-shrink:0;background:rgba(0,0,0,.15)}
+.overlay{position:fixed;inset:0;background:rgba(0,0,0,.6);opacity:0;pointer-events:none;transition:opacity .2s;z-index:200}
+.overlay.open{opacity:1;pointer-events:auto}
+.cart{position:fixed;top:0;right:0;width:380px;max-width:92vw;height:100vh;background:var(--panel);
+  border-left:1px solid var(--border);z-index:210;transform:translateX(100%);
+  transition:transform .25s cubic-bezier(.4,0,.2,1);display:flex;flex-direction:column}
+.cart.open{transform:translateX(0)}
+.cart-head{padding:16px 18px;border-bottom:1px solid var(--border);display:flex;justify-content:space-between;align-items:center}
+.cart-head h3{font-size:14px;font-weight:700}
+.cart-head h3 span{color:var(--accent)}
+.cart-close{width:30px;height:30px;border-radius:var(--radius-sm);background:rgba(255,255,255,.04);
+  border:1px solid var(--border);color:var(--text-dim);display:flex;align-items:center;justify-content:center;font-size:14px}
+.cart-close:hover{background:rgba(224,90,90,.15);color:var(--danger)}
+.cart-items{flex:1;overflow-y:auto;padding:14px;display:flex;flex-direction:column;gap:10px}
+.cart-item{display:flex;gap:10px;align-items:center;padding:10px;
+  background:rgba(255,255,255,.03);border:1px solid var(--border);border-radius:var(--radius-sm)}
+.ci-ic{width:42px;height:42px;flex-shrink:0;background:rgba(255,255,255,.04);
+  border:1px solid var(--border);border-radius:5px;display:flex;align-items:center;justify-content:center}
+.ci-ic img{width:26px;height:26px;image-rendering:pixelated}
+.ci-info{flex:1;min-width:0}
+.ci-name{font-size:13px;font-weight:600;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ci-price{font-size:11px;color:var(--gold);font-weight:600;margin-top:2px}
+.qty{display:flex;align-items:center;gap:4px;margin-top:6px}
+.qty button{width:22px;height:22px;border-radius:4px;background:rgba(255,255,255,.05);
+  border:1px solid var(--border);color:var(--text);display:flex;align-items:center;justify-content:center;font-size:13px}
+.qty button:hover{background:rgba(74,237,217,.15);border-color:var(--accent);color:var(--accent)}
+.qty span{min-width:20px;text-align:center;font-size:12px;font-weight:600}
+.cart-empty{text-align:center;color:var(--text-dim);padding:50px 20px;font-size:13px}
+.cart-empty .big{font-size:34px;margin-bottom:10px;opacity:.4}
+.cart-foot{padding:16px 18px;border-top:1px solid var(--border)}
+.cart-total{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:12px}
+.cart-total .label{font-size:12px;color:var(--text-dim);font-weight:500}
+.cart-total .val{font-size:16px;font-weight:700;color:var(--gold);display:inline-flex;align-items:center;gap:6px;font-variant-numeric:tabular-nums}
+.cart-total .val img{width:16px;height:16px;image-rendering:pixelated}
+.cart-foot .btn{width:100%;justify-content:center;height:40px}
+.toasts{position:fixed;bottom:20px;left:20px;display:flex;flex-direction:column;gap:8px;z-index:300}
+.toast{padding:10px 14px;font-size:13px;background:var(--panel);border:1px solid var(--border);
+  border-left:3px solid var(--accent);border-radius:var(--radius-sm);color:var(--text);
+  box-shadow:0 8px 24px rgba(0,0,0,.4);animation:slidein .22s ease}
+.toast.err{border-left-color:var(--danger)}
+@keyframes slidein{from{transform:translateX(-110%);opacity:0}to{transform:translateX(0);opacity:1}}
+@media (max-width:860px){
+  header{grid-template-columns:1fr auto;height:auto;padding:10px 4%;gap:10px}
+  .search{grid-column:1/-1;order:3;max-width:none}
+  .board{grid-template-columns:1fr}
+  .row-3,.row-2{grid-template-columns:1fr}
+  .icon-grid{grid-template-columns:repeat(6,1fr)}
+}
+</style>
+<style>
+.chip{
+  background:rgba(255,255,255,.03) !important;
+  color:#8a91a0 !important;
+  border:1px solid rgba(255,255,255,.08) !important;
+}
+.chip.active{
+  background:#4aedd9 !important;
+  color:#07130f !important;
+  border-color:#4aedd9 !important;
+}
+.chip .n{ color:inherit !important; opacity:.6 }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo">
+    <img src="https://raw.githubusercontent.com/InventivetalentDev/minecraft-assets/1.20.1/assets/minecraft/textures/block/deepslate_diamond_ore.png" alt="">
+    <span>DEEPSLATE <b>MARKET</b></span>
+  </div>
+  <div class="search">
+    <span class="ic">⌕</span>
+    <input type="text" id="search" placeholder="Поиск по товарам...">
+  </div>
+  <div class="actions">
+    <button class="btn primary" id="open-create-btn" type="button">+ Выставить лот</button>
+    <button class="btn" id="open-cart-btn" type="button">
+      <img class="ic" src="https://raw.githubusercontent.com/InventivetalentDev/minecraft-assets/1.20.1/assets/minecraft/textures/block/composter_side.png" alt="">
+      Корзина <span id="cart-count" style="color:var(--accent)">0</span>
+    </button>
+  </div>
+</header>
+
+<div class="filters-wrap"><div class="filters" id="filters"></div></div>
+
+<div style="max-width:1320px;margin:0 auto;padding:0 4% 12px;display:flex;justify-content:flex-end;position:relative;z-index:1">
+  <select id="sort-select" style="padding:8px 12px;font-size:13px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.08);border-radius:6px;color:#e8eaee;outline:none">
+    <option value="default">По умолчанию</option>
+    <option value="price-asc">Цена ↑</option>
+    <option value="price-desc">Цена ↓</option>
+    <option value="name-asc">Название А→Я</option>
+    <option value="name-desc">Название Я→А</option>
+    <option value="qty-desc">Количество ↓</option>
+  </select>
+</div>
+
+<main><div class="board" id="grid"></div></main>
+<div class="modal-overlay" id="modal-overlay"></div>
+<div class="modal" id="create-modal">
+  <div class="modal-head">
+    <h3>Новый <span>лот</span></h3>
+    <button class="modal-close" id="close-modal-btn" type="button">✕</button>
+  </div>
+  <div class="modal-body">
+    <div class="field"><label>Название товара *</label>
+      <input type="text" id="f-name" maxlength="60" placeholder="Например, Алмазная кирка"></div>
+    <div class="field"><label>Иконка товара</label>
+      <div class="icon-grid" id="icon-grid"></div>
+      <input type="text" id="f-icon-url" placeholder="или вставь URL своей PNG-иконки" style="margin-top:6px"></div>
+    <div class="row-3">
+      <div class="field"><label>Кол-во *</label><input type="number" id="f-qty" min="1" value="1"></div>
+      <div class="field"><label>Цена (алм.) *</label><input type="number" id="f-price" min="1" value="10"></div>
+      <div class="field"><label>Ник *</label><input type="text" id="f-seller" maxlength="20" placeholder="Steve"></div>
+    </div>
+    <div class="row-2">
+      <div class="field"><label>Категория *</label><select id="f-cat"></select></div>
+      <div class="field"><label>Редкость</label>
+        <select id="f-rarity">
+          <option value="common">Обычная</option>
+          <option value="uncommon">Необычная</option>
+          <option value="rare">Редкая</option>
+          <option value="epic">Эпическая</option>
+          <option value="legendary">Легендарная</option>
+        </select>
+      </div>
+    </div>
+    <div class="field"><label>Координаты / место получения *</label>
+      <input type="text" id="f-coords" maxlength="80" placeholder="X: 120 Y: 64 Z: -340"></div>
+  </div>
+  <div class="modal-foot">
+    <button class="btn" id="cancel-modal-btn" type="button">Отмена</button>
+    <button class="btn primary" id="submit-lot-btn" type="button">Выставить</button>
+  </div>
+</div>
+
+<div class="overlay" id="overlay"></div>
+<aside class="cart" id="cart">
+  <div class="cart-head">
+    <h3>Корзина <span>(<span id="cart-head-count">0</span>)</span></h3>
+    <button class="cart-close" id="close-cart-btn" type="button">✕</button>
+  </div>
+  <div class="cart-items" id="cart-items"></div>
+  <div class="cart-foot">
+    <div class="cart-total">
+      <span class="label">Итого</span>
+      <span class="val" id="cart-total"></span>
+    </div>
+    <button class="btn primary" id="checkout-btn" type="button">Оформить заказ</button>
+  </div>
+</aside>
+
+<div class="toasts" id="toasts"></div>
+<script>
+(function(){
+  'use strict';
+
+  var MC = 'https://raw.githubusercontent.com/InventivetalentDev/minecraft-assets/1.20.1/assets/minecraft/textures';
+  var DIAMOND = MC + '/item/diamond.png';
+
+  var CATS = [
+    { id:'block',    label:'Строительные блоки',    icon: MC + '/block/bricks.png' },
+    { id:'nature',   label:'Природные блоки',       icon: MC + '/block/oak_log.png' },
+    { id:'redstone', label:'Редстоун и механизмы', icon: MC + '/block/redstone_lamp_on.png' },
+    { id:'ore',      label:'Руды и слитки',         icon: MC + '/item/diamond.png' },
+    { id:'material', label:'Материалы',             icon: MC + '/item/ender_pearl.png' },
+    { id:'gear',     label:'Снаряжение',            icon: MC + '/item/netherite_sword.png' },
+    { id:'food',     label:'Еда и напитки',         icon: MC + '/item/golden_apple.png' },
+    { id:'book',     label:'Книги',                 icon: MC + '/item/enchanted_book.png' },
+  ];
+  var ALL = { id:'all', label:'Все товары', icon: MC + '/block/crafting_table_front.png' };
+
+  var ICON_CHOICES = [
+    'item/diamond.png','item/emerald.png','item/gold_ingot.png','item/iron_ingot.png',
+    'item/netherite_ingot.png','block/netherite_block.png','item/netherite_sword.png',
+    'item/diamond_pickaxe.png','item/bow.png','item/ender_pearl.png','item/enchanted_book.png',
+    'item/golden_apple.png','item/bread.png','block/diamond_block.png','block/gold_block.png',
+    'block/emerald_block.png','block/oak_log.png','block/bricks.png','block/redstone_lamp_on.png',
+    'block/crafting_table_front.png','block/obsidian.png','block/tnt_side.png','item/compass_00.png'
+  ].map(function(p){ return MC + '/' + p; });
+
+    
+  
+
+  var STORAGE = 'deepslate_lots_v4';
+  // ===== API =====
+  function apiGet(url){
+    return fetch(url).then(function(r){ return r.json(); });
+  }
+  function apiPost(url, data){
+    return fetch(url, {
+      method:'POST',
+      headers:{'Content-Type':'application/json'},
+      body: JSON.stringify(data)
+    }).then(function(r){ return r.json(); });
+  }
+  function apiDel(url){
+    return fetch(url, { method:'DELETE' }).then(function(r){ return r.json(); });
+  }
+  var state = { cat:'all', search:'', cart:{}, lots:[], icon:ICON_CHOICES[0] };
+  var sortMode = 'default';
+
+  function $(s){ return document.querySelector(s); }
+  function esc(s){ return String(s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]}); }
+  function fmt(n){ return String(n).replace(/\B(?=(\d{3})+(?!\d))/g,' '); }
+  function toast(m,err){
+    var t=document.createElement('div');
+    t.className='toast'+(err?' err':'');t.textContent=m;
+    $('#toasts').appendChild(t);
+    setTimeout(function(){t.style.transition='opacity .3s';t.style.opacity='0';setTimeout(function(){t.remove()},300)},2200);
+  }
+  function catIcon(id){ for(var i=0;i<CATS.length;i++) if(CATS[i].id===id) return CATS[i].icon; return ALL.icon; }
+
+   function loadLots(){
+    return apiGet('/api/products').then(function(list){
+      state.lots = list;
+      return list;
+    }).catch(function(){
+      state.lots = [];
+      return [];
+    });
+  }
+  function saveLots(){ /* теперь сохраняет сервер */ }
+
+  function renderFilters(){
+    var all=[ALL].concat(CATS), h='';
+    all.forEach(function(c){
+      var n = c.id==='all' ? state.lots.length : state.lots.filter(function(l){return l.cat===c.id}).length;
+      h += '<button class="chip'+(state.cat===c.id?' active':'')+'" data-cat="'+c.id+'" type="button">'
+        + '<img src="'+c.icon+'" alt="">'+c.label+' <span class="n">('+n+')</span></button>';
+    });
+    $('#filters').innerHTML=h;
+  }
+
+    function visible(){
+    var l = state.lots.slice();
+    if(state.cat!=='all') l = l.filter(function(x){return x.cat===state.cat});
+    if(state.search.trim()){
+      var q = state.search.trim().toLowerCase();
+      l = l.filter(function(x){return x.name.toLowerCase().indexOf(q)!==-1});
+    }
+    if(sortMode==='price-asc')  l.sort(function(a,b){return a.price-b.price});
+    if(sortMode==='price-desc') l.sort(function(a,b){return b.price-a.price});
+    if(sortMode==='name-asc')   l.sort(function(a,b){return a.name.localeCompare(b.name,'ru')});
+    if(sortMode==='name-desc')  l.sort(function(a,b){return b.name.localeCompare(a.name,'ru')});
+    if(sortMode==='qty-desc')   l.sort(function(a,b){return b.qty-a.qty});
+    return l;
+  }
+  function renderGrid(){
+    var list = visible();
+    if(!list.length){
+      $('#grid').innerHTML='<div class="empty"><div class="big">◌</div>Ничего не найдено</div>';
+      return;
+    }
+    var h='';
+    list.forEach(function(l){
+      var icon = l.icon || catIcon(l.cat);
+      h += '<div class="lot rarity-'+l.rarity+'">'
+        + (l.own?'<div class="own-tag">МОЙ</div>':'')
+        + '<div class="row-top">'
+        +   '<div class="icon"><div class="rarity"></div><img src="'+icon+'" alt=""></div>'
+        +   '<div class="meta">'
+        +     '<div class="name">'+esc(l.name)+'</div>'
+        +     '<div class="seller">'+esc(l.seller)+'</div>'
+        +     '<div class="coords">📍 '+esc(l.coords)+'</div>'
+        +   '</div>'
+        + '</div>'
+        + '<div class="row-bottom">'
+        +   '<div class="price"><img src="'+DIAMOND+'" alt="">'+fmt(l.price)+'</div>'
+        +   (l.own
+              ? '<button class="del-btn" data-del="'+l.id+'" type="button">✕</button>'
+              : '<button class="take-btn" data-add="'+l.id+'" type="button">В корзину</button>')
+        + '</div>'
+        + '</div>';
+    });
+    $('#grid').innerHTML=h;
+  }
+
+  function entries(){
+    return Object.keys(state.cart).map(function(id){
+      var lot = state.lots.filter(function(l){return l.id===id})[0];
+      return lot ? { lot:lot, qty:state.cart[id] } : null;
+    }).filter(Boolean);
+  }
+  function count(){ return Object.keys(state.cart).reduce(function(s,k){return s+state.cart[k]},0); }
+  function total(){ return entries().reduce(function(s,e){return s+e.lot.price*e.qty},0); }
+  function renderCart(){
+    $('#cart-count').textContent = count();
+    $('#cart-head-count').textContent = count();
+    $('#cart-total').innerHTML = '<img src="'+DIAMOND+'" alt="">'+fmt(total());
+    var es = entries();
+    if(!es.length){
+      $('#cart-items').innerHTML='<div class="cart-empty"><div class="big">🛒</div>Корзина пуста</div>';
+      return;
+    }
+    var h='';
+    es.forEach(function(e){
+      var icon = e.lot.icon || catIcon(e.lot.cat);
+      h += '<div class="cart-item">'
+        + '<div class="ci-ic"><img src="'+icon+'" alt=""></div>'
+        + '<div class="ci-info">'
+        +   '<div class="ci-name">'+esc(e.lot.name)+'</div>'
+        +   '<div class="ci-price">'+fmt(e.lot.price)+' алм. × '+e.qty+'</div>'
+        +   '<div class="qty">'
+        +     '<button data-dec="'+e.lot.id+'" type="button">−</button>'
+        +     '<span>'+e.qty+'</span>'
+        +     '<button data-inc="'+e.lot.id+'" type="button">+</button>'
+        +   '</div>'
+        + '</div>'
+        + '</div>';
+    });
+    $('#cart-items').innerHTML=h;
+  }
+
+  function addToCart(id){ state.cart[id]=(state.cart[id]||0)+1; renderCart(); toast('Добавлено в корзину'); }
+  function incItem(id){ state.cart[id]=(state.cart[id]||0)+1; renderCart(); }
+  function decItem(id){ if(!state.cart[id])return; state.cart[id]--; if(state.cart[id]<=0) delete state.cart[id]; renderCart(); }
+  function openModal(){ $('#modal-overlay').classList.add('open'); $('#create-modal').classList.add('open'); }
+  function closeModal(){ $('#modal-overlay').classList.remove('open'); $('#create-modal').classList.remove('open'); }
+  function openCart(){ $('#overlay').classList.add('open'); $('#cart').classList.add('open'); }
+  function closeCart(){ $('#overlay').classList.remove('open'); $('#cart').classList.remove('open'); }
+
+  function fillCats(){
+    var h=''; CATS.forEach(function(c){ h+='<option value="'+c.id+'">'+c.label+'</option>'; });
+    $('#f-cat').innerHTML=h;
+  }
+  function renderIconGrid(){
+    var h='';
+    ICON_CHOICES.forEach(function(url){
+      h += '<div class="icon-cell'+(state.icon===url?' sel':'')+'" data-icon="'+url+'">'
+        + '<img src="'+url+'" alt=""></div>';
+    });
+    $('#icon-grid').innerHTML=h;
+  }
+
+    function submitLot(){
+    var name   = $('#f-name').value.trim();
+    var qty    = parseInt($('#f-qty').value,10);
+    var price  = parseInt($('#f-price').value,10);
+    var seller = $('#f-seller').value.trim();
+    var cat    = $('#f-cat').value;
+    var rarity = $('#f-rarity').value;
+    var coords = $('#f-coords').value.trim();
+    var iconUrl= $('#f-icon-url').value.trim();
+
+    if(!name){ toast('Введите название',true); return; }
+    if(!qty||qty<1){ toast('Количество ≥ 1',true); return; }
+    if(!price||price<1){ toast('Цена ≥ 1',true); return; }
+    if(!seller){ toast('Введите ник',true); return; }
+    if(!coords){ toast('Введите координаты',true); return; }
+
+    var payload = {
+      name:name, qty:qty, cat:cat, rarity:rarity,
+      price:price, seller:seller, coords:coords,
+      icon: iconUrl || state.icon,
+      own:true
+    };
+
+    apiPost('/api/products', payload).then(function(res){
+      if(res.error){ toast('Ошибка: '+res.error, true); return; }
+      return loadLots();
+    }).then(function(){
+      renderFilters(); renderGrid();
+      closeModal();
+      $('#f-name').value=''; $('#f-qty').value=1; $('#f-price').value=10;
+      $('#f-seller').value=''; $('#f-coords').value=''; $('#f-icon-url').value='';
+      toast('Лот выставлен!');
+    }).catch(function(){
+      toast('Сервер недоступен', true);
+    });
+  
+
+    
+  }
+
+  function bind(){
+    $('#open-create-btn').addEventListener('click', function(){ openModal(); });
+    $('#close-modal-btn').addEventListener('click', closeModal);
+    $('#cancel-modal-btn').addEventListener('click', closeModal);
+    $('#modal-overlay').addEventListener('click', closeModal);
+    $('#submit-lot-btn').addEventListener('click', submitLot);
+
+    $('#open-cart-btn').addEventListener('click', openCart);
+    $('#close-cart-btn').addEventListener('click', closeCart);
+    $('#overlay').addEventListener('click', closeCart);
+    $('#checkout-btn').addEventListener('click', function(){
+      if(count()===0){ toast('Корзина пуста',true); return; }
+      var buyer = prompt('Ваш ник (для курьера):', 'Steve');
+      if(!buyer || !buyer.trim()){ toast('Нужен ник покупателя',true); return; }
+      var payload = {
+        buyer: buyer.trim(),
+        items: entries().map(function(e){
+          return { name:e.lot.name, qty:e.qty, price:e.lot.price,
+                   seller:e.lot.seller, coords:e.lot.coords, icon:e.lot.icon };
+        }),
+        total: total()
+      };
+      apiPost('/api/orders', payload).then(function(res){
+        if(res.error){ toast('Ошибка: '+res.error, true); return; }
+        toast('Заказ на '+fmt(payload.total)+' алм. оформлен!');
+        state.cart={}; renderCart(); closeCart();
+      }).catch(function(){
+        toast('Сервер недоступен', true);
+      });
+    });
+
+    $('#filters').addEventListener('click', function(e){
+      var c = e.target.closest('.chip'); if(!c) return;
+            state.cat = c.dataset.cat; renderFilters(); renderGrid();
+    });
+
+    $('#grid').addEventListener('click', function(e){
+      var add = e.target.closest('[data-add]');
+      var del = e.target.closest('[data-del]');
+      if(add){ addToCart(add.dataset.add); return; }
+      if(del){
+        var id = del.dataset.del;
+        apiDel('/api/products/'+id).then(function(){
+          delete state.cart[id];
+          return loadLots();
+        }).then(function(){
+          renderFilters(); renderGrid(); renderCart();
+          toast('Лот удалён');
+        });
+      }
+    });
+
+    $('#sort-select').addEventListener('change', function(e){
+      sortMode = e.target.value; renderGrid();
+    });
+
+    document.addEventListener('keydown', function(e){
+      if(e.key==='Escape'){ closeModal(); closeCart(); }
+    });
+
+    $('#cart-items').addEventListener('click', function(e){
+      var i = e.target.closest('[data-inc]');
+      var d = e.target.closest('[data-dec]');
+      if(i) incItem(i.dataset.inc);
+      if(d) decItem(d.dataset.dec);
+    });
+
+    $('#search').addEventListener('input', function(e){
+      state.search = e.target.value; renderGrid();
+    });
+
+    $('#icon-grid').addEventListener('click', function(e){
+      var cell = e.target.closest('.icon-cell'); if(!cell) return;
+      state.icon = cell.dataset.icon;
+      $('#f-icon-url').value = '';
+      renderIconGrid();
+    });
+
+    $('#f-icon-url').addEventListener('input', function(e){
+      state.icon = e.target.value.trim() || ICON_CHOICES[0];
+    });
+
+    document.addEventListener('keydown', function(e){
+      if(e.key==='Escape'){ closeModal(); closeCart(); }
+    });
+  }
+ 
+  fillCats();
+  renderIconGrid();
+  renderCart();
+  bind();
+
+  loadLots().then(function(){
+    renderFilters();
+    renderGrid();
+  });
+  
+})();
+</script>
+</body>
+</html>

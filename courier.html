@@ -1,0 +1,256 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>DEEPSLATE COURIER</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#12141a; --panel:#1a1d24;
+  --border:rgba(255,255,255,.08); --border-hi:rgba(255,255,255,.14);
+  --text:#e8eaee; --text-dim:#8a91a0;
+  --accent:#4aedd9; --gold:#e6c35c; --green:#38c172; --danger:#e05a5a;
+  --tex-bg:url('https://raw.githubusercontent.com/InventivetalentDev/minecraft-assets/1.20.1/assets/minecraft/textures/block/deepslate.png');
+}
+*{box-sizing:border-box;margin:0;padding:0;image-rendering:pixelated}
+body{font-family:'Inter',system-ui,sans-serif;font-size:14px;color:var(--text);
+  background-color:var(--bg);
+  background-image:linear-gradient(rgba(18,20,26,.94),rgba(18,20,26,.94)),var(--tex-bg);
+  background-size:auto,64px 64px;min-height:100vh;padding-bottom:40px}
+button{font-family:inherit;cursor:pointer;border:none;background:none;color:inherit}
+
+header{position:sticky;top:0;z-index:100;
+  background:rgba(15,17,21,.55);backdrop-filter:blur(14px);
+  -webkit-backdrop-filter:blur(14px);
+  border-bottom:1px solid var(--border);
+  padding:0 4%;height:64px;
+  display:flex;align-items:center;justify-content:space-between;gap:16px}
+.logo{display:flex;align-items:center;gap:10px;font-weight:700;font-size:15px}
+.logo img{width:32px;height:32px;image-rendering:pixelated;border-radius:4px}
+.logo b{color:var(--accent)}
+
+.btn{height:36px;padding:0 14px;border-radius:6px;font-size:13px;font-weight:600;
+  display:inline-flex;align-items:center;gap:6px;
+  border:1px solid var(--border);background:rgba(255,255,255,.04);color:var(--text);
+  transition:background .15s,border-color .15s}
+.btn:hover{background:rgba(255,255,255,.08);border-color:var(--border-hi)}
+.btn.green{border-color:rgba(56,193,114,.5);color:var(--green);background:rgba(56,193,114,.08)}
+.btn.green:hover{background:rgba(56,193,114,.2)}
+.btn.danger{border-color:rgba(224,90,90,.5);color:var(--danger);background:rgba(224,90,90,.08)}
+.btn.danger:hover{background:rgba(224,90,90,.2)}
+
+main{max-width:1100px;margin:0 auto;padding:22px 4%}
+.tabs{display:flex;gap:8px;margin-bottom:20px;flex-wrap:wrap}
+.tab{padding:8px 14px;font-size:13px;font-weight:600;border-radius:6px;
+  border:1px solid var(--border);background:rgba(255,255,255,.03);color:var(--text-dim);
+  transition:background .12s,color .12s,border-color .12s}
+.tab:hover{color:var(--text);background:rgba(255,255,255,.06)}
+.tab.active{background:var(--accent);color:#07130f;border-color:var(--accent)}
+.tab .n{font-size:11px;opacity:.7;margin-left:4px}
+
+.orders{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:14px}
+.order{background:var(--panel);border:1px solid var(--border);border-radius:8px;padding:14px;
+  display:flex;flex-direction:column;gap:10px}
+.order .head{display:flex;justify-content:space-between;align-items:flex-start;gap:8px}
+.order .oid{font-size:11px;color:var(--text-dim);font-family:monospace}
+.order .status{font-size:10px;font-weight:700;letter-spacing:.4px;
+  padding:2px 7px;border-radius:4px;white-space:nowrap}
+.order .status.new{background:rgba(74,237,217,.15);color:var(--accent)}
+.order .status.taken{background:rgba(230,195,92,.15);color:var(--gold)}
+.order .status.done{background:rgba(56,193,114,.15);color:var(--green)}
+.order .buyer{font-size:13px;color:var(--text-dim)}
+.order .buyer b{color:var(--text)}
+.order .items{display:flex;flex-direction:column;gap:6px;
+  padding-top:10px;border-top:1px solid var(--border)}
+.order .item{display:flex;align-items:center;gap:8px;font-size:12px}
+.order .item img{width:20px;height:20px;image-rendering:pixelated;flex-shrink:0}
+.order .item .it-name{flex:1;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.order .item .it-qty{color:var(--text-dim)}
+.order .meta{font-size:11px;color:var(--text-dim);padding-top:8px;border-top:1px solid var(--border);line-height:1.6}
+.order .meta b{color:var(--text)}
+.order .foot{display:flex;justify-content:space-between;align-items:center;gap:8px;
+  padding-top:10px;border-top:1px solid var(--border)}
+.order .sum{font-size:14px;font-weight:700;color:var(--gold)}
+.order .sum img{width:14px;height:14px;image-rendering:pixelated;vertical-align:middle;margin-right:4px}
+.empty{grid-column:1/-1;text-align:center;padding:50px 20px;color:var(--text-dim);
+  border:1px dashed var(--border);border-radius:8px}
+.toasts{position:fixed;bottom:20px;left:20px;display:flex;flex-direction:column;gap:8px;z-index:300}
+.toast{padding:10px 14px;font-size:13px;background:var(--panel);border:1px solid var(--border);
+  border-left:3px solid var(--accent);border-radius:6px;color:var(--text);
+  box-shadow:0 8px 24px rgba(0,0,0,.4)}
+@media (max-width:600px){.orders{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo">
+    <img src="https://raw.githubusercontent.com/InventivetalentDev/minecraft-assets/1.20.1/assets/minecraft/textures/item/elytra.png" alt="">
+    DEEPSLATE <b>COURIER</b>
+  </div>
+  <div style="display:flex;gap:8px">
+    <a class="btn" href="index.html">← К маркету</a>
+    <button class="btn danger" id="clear-btn" type="button">Очистить историю</button>
+  </div>
+</header>
+
+<main>
+  <div class="tabs" id="tabs">
+    <button class="tab active" data-st="new">Новые <span class="n" id="c-new">0</span></button>
+    <button class="tab" data-st="taken">В доставке <span class="n" id="c-taken">0</span></button>
+    <button class="tab" data-st="done">Доставлено <span class="n" id="c-done">0</span></button>
+    <button class="tab" data-st="all">Все <span class="n" id="c-all">0</span></button>
+  </div>
+  <div class="orders" id="orders"></div>
+</main>
+
+<div class="toasts" id="toasts"></div>
+
+<script>
+(function(){
+  'use strict';
+
+  var STORAGE = 'deepslate_orders_v1';
+  var DIAMOND = 'https://raw.githubusercontent.com/InventivetalentDev/minecraft-assets/1.20.1/assets/minecraft/textures/item/diamond.png';
+  var state = { tab:'new', orders:[] };
+
+  function $(s){ return document.querySelector(s); }
+  function esc(s){ return String(s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]}); }
+  function fmt(n){ return String(n).replace(/\B(?=(\d{3})+(?!\d))/g,' '); }
+  function toast(m){
+    var t=document.createElement('div'); t.className='toast'; t.textContent=m;
+    $('#toasts').appendChild(t);
+    setTimeout(function(){t.style.transition='opacity .3s';t.style.opacity='0';setTimeout(function(){t.remove()},300)},2200);
+  }
+
+  function load(){
+    try{
+      var a = JSON.parse(localStorage.getItem(STORAGE) || '[]');
+      state.orders = Array.isArray(a) ? a : [];
+    }catch(e){ state.orders = []; }
+  }
+  function save(){
+    try{ localStorage.setItem(STORAGE, JSON.stringify(state.orders)); }catch(e){}
+  }
+
+  function counts(){
+    var c = { new:0, taken:0, done:0, all:state.orders.length };
+    state.orders.forEach(function(o){ if(c[o.status]!==undefined) c[o.status]++; });
+    return c;
+  }
+  function renderTabs(){
+    var c = counts();
+    $('#c-new').textContent = c.new;
+    $('#c-taken').textContent = c.taken;
+    $('#c-done').textContent = c.done;
+    $('#c-all').textContent = c.all;
+    document.querySelectorAll('#tabs .tab').forEach(function(t){
+      t.classList.toggle('active', t.dataset.st===state.tab);
+    });
+  }
+
+    function filtered(){
+    var blocked = {};
+    try { blocked = JSON.parse(localStorage.getItem('deepslate_blocked_v1') || '{}'); } catch(e){}
+    var list = state.orders.filter(function(o){ return !blocked[o.id]; });
+    if(state.tab==='all') return list;
+    return list.filter(function(o){ return o.status===state.tab; });
+  }
+
+  function label(st){
+    if(st==='new') return 'НОВЫЙ';
+    if(st==='taken') return 'В ДОСТАВКЕ';
+    return 'ДОСТАВЛЕНО';
+  }
+
+  function renderOrders(){
+    var list = filtered();
+    if(!list.length){
+      $('#orders').innerHTML = '<div class="empty">Заказов в этой категории нет</div>';
+      return;
+    }
+    var h = '';
+    list.forEach(function(o){
+      var items = o.items.map(function(i){
+        return '<div class="item">'
+          + '<img src="'+(i.icon||DIAMOND)+'" alt="">'
+          + '<span class="it-name">'+esc(i.name)+'</span>'
+          + '<span class="it-qty">×'+i.qty+'</span>'
+          + '</div>';
+      }).join('');
+      var sellers = o.items.map(function(i){ return esc(i.seller)+' ('+esc(i.coords)+')'; });
+      var uniqSellers = sellers.filter(function(v,i,a){ return a.indexOf(v)===i; });
+
+      var actions = '';
+      if(o.status==='new'){
+        actions = '<button class="btn green" data-take="'+o.id+'" type="button">Взять заказ</button>';
+      } else if(o.status==='taken'){
+        actions = '<button class="btn green" data-done="'+o.id+'" type="button">Доставлено</button>';
+      } else {
+        actions = '<span style="font-size:12px;color:var(--text-dim)">Завершён</span>';
+      }
+
+      h += '<div class="order">'
+        + '<div class="head">'
+        +   '<span class="oid">#'+o.id.slice(-8)+'</span>'
+        +   '<span class="status '+o.status+'">'+label(o.status)+'</span>'
+        + '</div>'
+        + '<div class="buyer">Покупатель: <b>'+esc(o.buyer)+'</b></div>'
+        + '<div class="items">'+items+'</div>'
+        + '<div class="meta">'
+        +   'Забрать у: <b>'+uniqSellers.join(' • ')+'</b>'
+        + '</div>'
+        + '<div class="foot">'
+        +   '<span class="sum"><img src="'+DIAMOND+'" alt="">'+fmt(o.total)+'</span>'
+        +   actions
+        + '</div>'
+        + '</div>';
+    });
+    $('#orders').innerHTML = h;
+  }
+
+  function takeOrder(id){
+    var o = state.orders.filter(function(x){return x.id===id})[0];
+    if(!o) return;
+    o.status='taken';
+    save(); renderTabs(); renderOrders();
+    toast('Заказ взят в доставку');
+  }
+  function doneOrder(id){
+    var o = state.orders.filter(function(x){return x.id===id})[0];
+    if(!o) return;
+    o.status='done';
+    save(); renderTabs(); renderOrders();
+    toast('Заказ доставлен');
+  }
+
+  function bind(){
+    $('#tabs').addEventListener('click', function(e){
+      var t = e.target.closest('.tab'); if(!t) return;
+      state.tab = t.dataset.st;
+      renderTabs(); renderOrders();
+    });
+    $('#orders').addEventListener('click', function(e){
+      var take = e.target.closest('[data-take]');
+      var done = e.target.closest('[data-done]');
+      if(take) takeOrder(take.dataset.take);
+      if(done) doneOrder(done.dataset.done);
+    });
+    $('#clear-btn').addEventListener('click', function(){
+      if(!confirm('Удалить всю историю заказов?')) return;
+      state.orders = [];
+      save(); renderTabs(); renderOrders();
+      toast('История очищена');
+    });
+    window.addEventListener('storage', function(e){
+      if(e.key===STORAGE){ load(); renderTabs(); renderOrders(); }
+    });
+  }
+
+  load(); renderTabs(); renderOrders(); bind();
+
+})();
+</script>
+</body>
+</html>

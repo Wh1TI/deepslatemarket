@@ -1,0 +1,627 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>DEEPSLATE ADMIN</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#12141a; --panel:#1a1d24;
+  --border:rgba(255,255,255,.08); --border-hi:rgba(255,255,255,.14);
+  --text:#e8eaee; --text-dim:#8a91a0;
+  --accent:#4aedd9; --gold:#e6c35c; --green:#38c172; --danger:#e05a5a;
+  --tex-bg:url('https://raw.githubusercontent.com/InventivetalentDev/minecraft-assets/1.20.1/assets/minecraft/textures/block/deepslate.png');
+}
+*{box-sizing:border-box;margin:0;padding:0;image-rendering:pixelated}
+body{font-family:'Inter',system-ui,sans-serif;font-size:14px;color:var(--text);
+  background-color:var(--bg);
+  background-image:linear-gradient(rgba(18,20,26,.94),rgba(18,20,26,.94)),var(--tex-bg);
+  background-size:auto,64px 64px;min-height:100vh;padding-bottom:40px}
+button,input,select,textarea{font-family:inherit;font-size:inherit;color:inherit;border:none;background:none}
+button{cursor:pointer}
+input,textarea,select{cursor:text}
+
+header{position:sticky;top:0;z-index:100;
+  background:rgba(15,17,21,.6);backdrop-filter:blur(14px);
+  -webkit-backdrop-filter:blur(14px);
+  border-bottom:1px solid var(--border);
+  padding:0 4%;height:64px;
+  display:flex;align-items:center;justify-content:space-between;gap:16px}
+.logo{display:flex;align-items:center;gap:10px;font-weight:700;font-size:15px}
+.logo img{width:32px;height:32px;image-rendering:pixelated;border-radius:4px}
+.logo b{color:var(--accent)}
+
+.btn{height:36px;padding:0 14px;border-radius:6px;font-size:13px;font-weight:600;
+  display:inline-flex;align-items:center;gap:6px;
+  border:1px solid var(--border);background:rgba(255,255,255,.04);color:var(--text);
+  transition:background .15s,border-color .15s}
+.btn:hover{background:rgba(255,255,255,.08);border-color:var(--border-hi)}
+.btn.green{border-color:rgba(56,193,114,.5);color:var(--green);background:rgba(56,193,114,.08)}
+.btn.green:hover{background:rgba(56,193,114,.2)}
+.btn.danger{border-color:rgba(224,90,90,.5);color:var(--danger);background:rgba(224,90,90,.08)}
+.btn.danger:hover{background:rgba(224,90,90,.2)}
+.btn.primary{background:var(--accent);color:#07130f;border-color:var(--accent)}
+.btn.primary:hover{background:#63f2e2}
+
+main{max-width:1200px;margin:0 auto;padding:22px 4%}
+.tabs{display:flex;gap:8px;margin-bottom:20px;flex-wrap:wrap}
+.tab{padding:8px 14px;font-size:13px;font-weight:600;border-radius:6px;
+  border:1px solid var(--border);background:rgba(255,255,255,.03);color:var(--text-dim);
+  transition:background .12s,color .12s,border-color .12s}
+.tab:hover{color:var(--text);background:rgba(255,255,255,.06)}
+.tab.active{background:var(--accent);color:#07130f;border-color:var(--accent)}
+.tab .n{font-size:11px;opacity:.7;margin-left:4px}
+
+.toolbar{display:flex;gap:10px;margin-bottom:16px;flex-wrap:wrap;align-items:center}
+.toolbar input{flex:1 1 240px;min-width:180px;padding:9px 12px;font-size:14px;
+  background:rgba(255,255,255,.04);border:1px solid var(--border);border-radius:6px;color:var(--text);outline:none}
+.toolbar input:focus{border-color:var(--accent)}
+
+/* Orders */
+.orders{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:14px}
+.order{background:var(--panel);border:1px solid var(--border);border-radius:8px;padding:14px;
+  display:flex;flex-direction:column;gap:10px}
+.order .head{display:flex;justify-content:space-between;align-items:flex-start;gap:8px}
+.order .oid{font-size:11px;color:var(--text-dim);font-family:monospace}
+.order .status{font-size:10px;font-weight:700;letter-spacing:.4px;padding:2px 7px;border-radius:4px}
+.order .status.new{background:rgba(74,237,217,.15);color:var(--accent)}
+.order .status.taken{background:rgba(230,195,92,.15);color:var(--gold)}
+.order .status.done{background:rgba(56,193,114,.15);color:var(--green)}
+.order .buyer{font-size:13px;color:var(--text-dim)}
+.order .buyer b{color:var(--text)}
+.order .items{display:flex;flex-direction:column;gap:6px;padding-top:10px;border-top:1px solid var(--border)}
+.order .item{display:flex;align-items:center;gap:8px;font-size:12px}
+.order .item img{width:20px;height:20px;image-rendering:pixelated;flex-shrink:0}
+.order .item .it-name{flex:1;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.order .item .it-qty{color:var(--text-dim)}
+.order .meta{font-size:11px;color:var(--text-dim);padding-top:8px;border-top:1px solid var(--border);line-height:1.6}
+.order .meta b{color:var(--text)}
+.order .foot{display:flex;justify-content:space-between;align-items:center;gap:8px;padding-top:10px;border-top:1px solid var(--border);flex-wrap:wrap}
+.order .sum{font-size:14px;font-weight:700;color:var(--gold)}
+.order .sum img{width:14px;height:14px;image-rendering:pixelated;vertical-align:middle;margin-right:4px}
+.order .actions{display:flex;gap:6px;flex-wrap:wrap}
+.empty{grid-column:1/-1;text-align:center;padding:50px 20px;color:var(--text-dim);
+  border:1px dashed var(--border);border-radius:8px}
+
+/* Products */
+.products{display:flex;flex-direction:column;gap:10px}
+.prod{background:var(--panel);border:1px solid var(--border);border-radius:8px;padding:10px;
+  display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+.prod .ico{width:42px;height:42px;flex-shrink:0;background:rgba(255,255,255,.04);border:1px solid var(--border);border-radius:6px;
+  display:flex;align-items:center;justify-content:center}
+.prod .ico img{width:26px;height:26px;image-rendering:pixelated}
+.prod .pname{flex:1 1 200px;min-width:150px;font-weight:600}
+.prod .pmeta{font-size:12px;color:var(--text-dim);flex:0 0 auto}
+.prod .pprice{font-weight:700;color:var(--gold);flex:0 0 auto}
+.prod .actions{display:flex;gap:6px;margin-left:auto}
+
+/* Bans */
+.bans{display:flex;flex-direction:column;gap:10px}
+.ban{background:var(--panel);border:1px solid var(--border);border-radius:8px;padding:12px;
+  display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.ban .nick{font-weight:600}
+.ban .date{font-size:11px;color:var(--text-dim)}
+
+/* Modal */
+.modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,.6);backdrop-filter:blur(4px);
+  opacity:0;pointer-events:none;transition:opacity .2s;z-index:220}
+.modal-overlay.open{opacity:1;pointer-events:auto}
+.modal{position:fixed;top:50%;left:50%;transform:translate(-50%,-50%) scale(.96);
+  width:560px;max-width:94vw;max-height:90vh;background:var(--panel);border:1px solid var(--border);
+  border-radius:12px;z-index:230;opacity:0;pointer-events:none;transition:opacity .18s,transform .18s;
+  display:flex;flex-direction:column;overflow:hidden;box-shadow:0 24px 60px rgba(0,0,0,.55)}
+.modal.open{opacity:1;pointer-events:auto;transform:translate(-50%,-50%) scale(1)}
+.modal-head{padding:16px 20px;border-bottom:1px solid var(--border);
+  display:flex;justify-content:space-between;align-items:center;flex-shrink:0}
+.modal-head h3{font-size:15px;font-weight:700}
+.modal-close{width:30px;height:30px;border-radius:6px;background:rgba(255,255,255,.04);
+  border:1px solid var(--border);color:var(--text-dim);display:flex;align-items:center;justify-content:center;font-size:14px}
+.modal-close:hover{background:rgba(224,90,90,.15);color:var(--danger)}
+.modal-body{padding:20px;overflow-y:auto;display:flex;flex-direction:column;gap:12px}
+.field{display:flex;flex-direction:column;gap:6px}
+.field label{font-size:11px;font-weight:600;color:var(--text-dim);text-transform:uppercase;letter-spacing:.5px}
+.field input,.field select{padding:9px 12px;font-size:14px;background:rgba(255,255,255,.04);
+  border:1px solid var(--border);border-radius:6px;color:var(--text);outline:none;width:100%}
+.field input:focus,.field select:focus{border-color:var(--accent)}
+.row-2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.modal-foot{padding:14px 20px;border-top:1px solid var(--border);display:flex;justify-content:flex-end;gap:8px;flex-shrink:0}
+
+.toasts{position:fixed;bottom:20px;left:20px;display:flex;flex-direction:column;gap:8px;z-index:300}
+.toast{padding:10px 14px;font-size:13px;background:var(--panel);border:1px solid var(--border);
+  border-left:3px solid var(--accent);border-radius:6px;color:var(--text);box-shadow:0 8px 24px rgba(0,0,0,.4)}
+.toast.err{border-left-color:var(--danger)}
+.toast.ok{border-left-color:var(--green)}
+
+@media (max-width:600px){
+  .orders{grid-template-columns:1fr}
+  .row-2{grid-template-columns:1fr}
+}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo">
+    <img src="https://raw.githubusercontent.com/InventivetalentDev/minecraft-assets/1.20.1/assets/minecraft/textures/block/netherite_block.png" alt="">
+    DEEPSLATE <b>ADMIN</b>
+  </div>
+  <div style="display:flex;gap:8px;flex-wrap:wrap">
+    <a class="btn" href="index.html">Витрина</a>
+    <a class="btn" href="courier.html">Курьер</a>
+  </div>
+</header>
+
+<main>
+  <div class="tabs" id="tabs">
+    <button class="tab active" data-tab="orders">Заказы</button>
+    <button class="tab" data-tab="products">Товары</button>
+    <button class="tab" data-tab="bans">Баны</button>
+  </div>
+
+  <!-- ORDERS -->
+  <section id="panel-orders">
+    <div class="toolbar">
+      <input type="text" id="order-search" placeholder="Поиск по нику покупателя...">
+      <select id="order-status" class="btn" style="padding:0 12px;cursor:pointer">
+        <option value="all">Все статусы</option>
+        <option value="new">Новые</option>
+        <option value="taken">В доставке</option>
+        <option value="done">Доставлено</option>
+      </select>
+      <button class="btn danger" id="clear-orders" type="button">Очистить все</button>
+      <button class="btn green" id="export-orders" type="button">Экспорт CSV</button>
+    </div>
+    <div class="orders" id="orders"></div>
+  </section>
+
+  <!-- PRODUCTS -->
+  <section id="panel-products" style="display:none">
+    <div class="toolbar">
+      <input type="text" id="prod-search" placeholder="Поиск по названию...">
+      <button class="btn primary" id="add-product" type="button">+ Добавить товар</button>
+    </div>
+    <div class="products" id="products"></div>
+  </section>
+
+  <!-- BANS -->
+  <section id="panel-bans" style="display:none">
+    <div class="toolbar">
+      <input type="text" id="ban-input" placeholder="Ник игрока для бана...">
+      <button class="btn danger" id="add-ban" type="button">Забанить</button>
+    </div>
+    <div class="bans" id="bans"></div>
+  </section>
+</main>
+
+<!-- MODAL PRODUCT -->
+<div class="modal-overlay" id="modal-overlay"></div>
+<div class="modal" id="prod-modal">
+  <div class="modal-head">
+    <h3 id="prod-modal-title">Товар</h3>
+    <button class="modal-close" id="close-prod-modal" type="button">✕</button>
+  </div>
+  <div class="modal-body">
+    <div class="field"><label>Название</label><input type="text" id="pf-name" maxlength="60"></div>
+    <div class="row-2">
+      <div class="field"><label>Категория</label>
+        <select id="pf-cat"></select>
+      </div>
+      <div class="field"><label>Цена (алм.)</label><input type="number" id="pf-price" min="1" value="10"></div>
+    </div>
+    <div class="row-2">
+      <div class="field"><label>Продавец</label><input type="text" id="pf-seller" maxlength="20" placeholder="Steve"></div>
+      <div class="field"><label>Координаты / ПВЗ</label><input type="text" id="pf-coords" maxlength="80" placeholder="X: 100 Y: 64 Z: -200"></div>
+    </div>
+    <div class="row-2">
+      <div class="field"><label>Кол-во</label><input type="number" id="pf-qty" min="1" value="1"></div>
+      <div class="field"><label>Редкость</label>
+        <select id="pf-rarity">
+          <option value="common">Обычная</option>
+          <option value="uncommon">Необычная</option>
+          <option value="rare">Редкая</option>
+          <option value="epic">Эпическая</option>
+          <option value="legendary">Легендарная</option>
+        </select>
+      </div>
+    </div>
+    <div class="field"><label>URL иконки (PNG)</label>
+      <input type="text" id="pf-icon" placeholder="https://.../diamond.png">
+    </div>
+  </div>
+  <div class="modal-foot">
+    <button class="btn" id="cancel-prod-modal" type="button">Отмена</button>
+    <button class="btn primary" id="save-prod" type="button">Сохранить</button>
+  </div>
+</div>
+
+<div class="toasts" id="toasts"></div>
+
+<script>
+(function(){
+  'use strict';
+
+  var MC = 'https://raw.githubusercontent.com/InventivetalentDev/minecraft-assets/1.20.1/assets/minecraft/textures';
+  var DIAMOND = MC + '/item/diamond.png';
+
+  var LOTS_KEY   = 'deepslate_lots_v4';
+  var ORDERS_KEY = 'deepslate_orders_v1';
+  var BANS_KEY   = 'deepslate_bans_v1';
+  var BLOCKED_KEY= 'deepslate_blocked_v1'; // заказы забаненных
+
+  var CATS = [
+    { id:'block', label:'Строительные блоки', icon: MC + '/block/bricks.png' },
+    { id:'nature', label:'Природные блоки', icon: MC + '/block/oak_log.png' },
+    { id:'redstone', label:'Редстоун и механизмы', icon: MC + '/block/redstone_lamp_on.png' },
+    { id:'ore', label:'Руды и слитки', icon: MC + '/item/diamond.png' },
+    { id:'material', label:'Материалы', icon: MC + '/item/ender_pearl.png' },
+    { id:'gear', label:'Снаряжение', icon: MC + '/item/netherite_sword.png' },
+    { id:'food', label:'Еда и напитки', icon: MC + '/item/golden_apple.png' },
+    { id:'book', label:'Книги', icon: MC + '/item/enchanted_book.png' }
+  ];
+
+  var state = {
+    tab:'orders',
+    orderSearch:'',
+    orderStatus:'all',
+    prodSearch:'',
+    editId:null
+  };
+
+  function $(s){ return document.querySelector(s); }
+  function esc(s){ return String(s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]}); }
+  function fmt(n){ return String(n).replace(/\B(?=(\d{3})+(?!\d))/g,' '); }
+  function toast(m,type){
+    var t=document.createElement('div'); t.className='toast '+(type||'ok'); t.textContent=m;
+    $('#toasts').appendChild(t);
+    setTimeout(function(){t.style.transition='opacity .3s';t.style.opacity='0';setTimeout(function(){t.remove()},300)},2200);
+  }
+  function read(key, fallback){
+    try{ var v=JSON.parse(localStorage.getItem(key)||'null'); return v==null?fallback:v; }catch(e){ return fallback; }
+  }
+  function write(key, val){
+    try{ localStorage.setItem(key, JSON.stringify(val)); return true; }catch(e){ return false; }
+  }
+  function catLabel(id){ for(var i=0;i<CATS.length;i++) if(CATS[i].id===id) return CATS[i].label; return id; }
+  function catIcon(id){ for(var i=0;i<CATS.length;i++) if(CATS[i].id===id) return CATS[i].icon; return DIAMOND; }
+
+  /* ====== ЗАКАЗЫ ====== */
+  function renderOrders(){
+    var all = read(ORDERS_KEY, []);
+    var bans = read(BANS_KEY, []);
+    var blocked = read(BLOCKED_KEY, {});
+    var q = state.orderSearch.trim().toLowerCase();
+    if(q) all = all.filter(function(o){ return (o.buyer||'').toLowerCase().indexOf(q)!==-1; });
+    if(state.orderStatus!=='all') all = all.filter(function(o){ return o.status===state.orderStatus; });
+
+    if(!all.length){
+      $('#orders').innerHTML = '<div class="empty">Заказов нет</div>';
+      return;
+    }
+    var h = '';
+    all.forEach(function(o){
+      var isBanned = bans.indexOf(o.buyer)!==-1;
+      var isBlocked = !!blocked[o.id];
+      var statusLabel = o.status==='new'?'НОВЫЙ':o.status==='taken'?'В ДОСТАВКЕ':'ДОСТАВЛЕНО';
+      var items = o.items.map(function(i){
+        return '<div class="item"><img src="'+(i.icon||DIAMOND)+'" alt=""><span class="it-name">'+esc(i.name)+'</span><span class="it-qty">×'+i.qty+'</span></div>';
+      }).join('');
+      var sellers = o.items.map(function(i){ return esc(i.seller)+' ('+esc(i.coords)+')'; });
+      var uniq = sellers.filter(function(v,i,a){ return a.indexOf(v)===i; });
+
+      var actions = '';
+      actions += '<button class="btn danger" data-del-order="'+o.id+'" type="button">Удалить</button>';
+      if(!isBlocked){
+        actions += '<button class="btn" data-block-order="'+o.id+'" type="button">Заблокировать</button>';
+      } else {
+        actions += '<button class="btn green" data-unblock-order="'+o.id+'" type="button">Разблокировать</button>';
+      }
+      if(!isBanned){
+        actions += '<button class="btn" data-ban="'+esc(o.buyer)+'" type="button">Бан</button>';
+      }
+
+      h += '<div class="order">'
+        + '<div class="head"><span class="oid">#'+o.id.slice(-8)+'</span>'
+        +   '<span class="status '+o.status+'">'+statusLabel+'</span></div>'
+        + '<div class="buyer">Покупатель: <b>'+esc(o.buyer)+'</b>'
+        +   (isBanned?' <span style="color:var(--danger);font-size:11px">[ЗАБАНЕН]</span>':'')
+        +   (isBlocked?' <span style="color:var(--gold);font-size:11px">[ЗАБЛОКИРОВАН]</span>':'')+'</div>'
+        + '<div class="items">'+items+'</div>'
+        + '<div class="meta">Забрать у: <b>'+uniq.join(' • ')+'</b></div>'
+        + '<div class="foot">'
+        +   '<span class="sum"><img src="'+DIAMOND+'" alt="">'+fmt(o.total)+'</span>'
+        +   '<div class="actions">'+actions+'</div>'
+        + '</div>'
+        + '</div>';
+    });
+    $('#orders').innerHTML = h;
+  }
+
+  function updateOrder(id, patch){
+    var all = read(ORDERS_KEY, []);
+    all = all.map(function(o){ return o.id===id ? Object.assign({}, o, patch) : o; });
+    write(ORDERS_KEY, all);
+    renderOrders();
+  }
+
+  /* ====== ТОВАРЫ ====== */
+  function fillCatSelect(){
+    var h=''; CATS.forEach(function(c){ h+='<option value="'+c.id+'">'+c.label+'</option>'; });
+    $('#pf-cat').innerHTML = h;
+  }
+
+  function renderProducts(){
+    var all = read(LOTS_KEY, []);
+    var q = state.prodSearch.trim().toLowerCase();
+    if(q) all = all.filter(function(l){ return l.name.toLowerCase().indexOf(q)!==-1; });
+    if(!all.length){
+      $('#products').innerHTML = '<div class="empty">Товаров нет</div>';
+      return;
+    }
+    var h = '';
+    all.forEach(function(l){
+      var icon = l.icon || catIcon(l.cat);
+      h += '<div class="prod">'
+        + '<div class="ico"><img src="'+icon+'" alt=""></div>'
+        + '<div class="pname">'+esc(l.name)+'</div>'
+        + '<div class="pmeta">'+catLabel(l.cat)+' · '+esc(l.seller)+' · кол-во '+l.qty+'</div>'
+        + '<div class="pprice">'+fmt(l.price)+' алм.</div>'
+        + '<div class="actions">'
+        +   '<button class="btn" data-edit="'+l.id+'" type="button">Изменить</button>'
+        +   '<button class="btn danger" data-del="'+l.id+'" type="button">Удалить</button>'
+        + '</div>'
+        + '</div>';
+    });
+    $('#products').innerHTML = h;
+  }
+
+  function openProdModal(id){
+    state.editId = id || null;
+    var lot = null;
+    if(id){
+      var all = read(LOTS_KEY, []);
+      lot = all.filter(function(l){ return l.id===id; })[0] || null;
+    }
+    $('#prod-modal-title').textContent = lot ? 'Редактировать товар' : 'Новый товар';
+    $('#pf-name').value = lot ? lot.name : '';
+    $('#pf-cat').value = lot ? lot.cat : CATS[0].id;
+    $('#pf-price').value = lot ? lot.price : 10;
+    $('#pf-seller').value = lot ? lot.seller : '';
+    $('#pf-coords').value = lot ? lot.coords : '';
+    $('#pf-qty').value = lot ? lot.qty : 1;
+    $('#pf-rarity').value = lot ? lot.rarity : 'common';
+    $('#pf-icon').value = lot ? (lot.icon || '') : '';
+    $('#modal-overlay').classList.add('open');
+    $('#prod-modal').classList.add('open');
+  }
+  function closeProdModal(){
+    $('#modal-overlay').classList.remove('open');
+    $('#prod-modal').classList.remove('open');
+  }
+
+  function saveProd(){
+    var name = $('#pf-name').value.trim();
+    if(!name){ toast('Введите название', 'err'); return; }
+    var cat = $('#pf-cat').value;
+    var price = parseInt($('#pf-price').value, 10) || 1;
+    var seller = $('#pf-seller').value.trim() || 'admin';
+    var coords = $('#pf-coords').value.trim() || '—';
+    var qty = parseInt($('#pf-qty').value, 10) || 1;
+    var rarity = $('#pf-rarity').value;
+    var icon = $('#pf-icon').value.trim() || catIcon(cat);
+
+    var all = read(LOTS_KEY, []);
+    if(state.editId){
+      all = all.map(function(l){
+        if(l.id!==state.editId) return l;
+        return Object.assign({}, l, { name:name, cat:cat, price:price, seller:seller, coords:coords, qty:qty, rarity:rarity, icon:icon });
+      });
+    } else {
+      all.unshift({
+        id:'a'+Date.now(),
+        name:name, cat:cat, price:price, seller:seller, coords:coords, qty:qty, rarity:rarity, icon:icon,
+        own:true
+      });
+    }
+    if(write(LOTS_KEY, all)){
+      toast('Сохранено');
+      closeProdModal();
+      renderProducts();
+    } else {
+      toast('Ошибка записи', 'err');
+    }
+  }
+
+  /* ====== БАНЫ ====== */
+  function renderBans(){
+    var bans = read(BANS_KEY, []);
+    var blocked = read(BLOCKED_KEY, {});
+    if(!bans.length){
+      $('#bans').innerHTML = '<div class="empty">Забаненных нет</div>';
+      return;
+    }
+    var h = '';
+    bans.forEach(function(nick){
+      var blockedCount = Object.keys(blocked).filter(function(id){ return blocked[id]===nick; }).length;
+      h += '<div class="ban">'
+        + '<span class="nick">'+esc(nick)+'</span>'
+        + '<span class="date">'+blockedCount+' заблок. заказов</span>'
+        + '<button class="btn green" data-unban="'+esc(nick)+'" type="button">Разбанить</button>'
+        + '</div>';
+    });
+    $('#bans').innerHTML = h;
+  }
+
+  function banNick(nick){
+    if(!nick) return;
+    var bans = read(BANS_KEY, []);
+    if(bans.indexOf(nick)===-1){ bans.push(nick); write(BANS_KEY, bans); }
+    var all = read(ORDERS_KEY, []);
+    var blocked = read(BLOCKED_KEY, {});
+    all.forEach(function(o){ if(o.buyer===nick) blocked[o.id]=nick; });
+    write(BLOCKED_KEY, blocked);
+    toast('Забанен: '+nick, 'err');
+    renderBans(); renderOrders();
+  }
+  function unbanNick(nick){
+    var bans = read(BANS_KEY, []).filter(function(n){ return n!==nick; });
+    write(BANS_KEY, bans);
+    var blocked = read(BLOCKED_KEY, {});
+    Object.keys(blocked).forEach(function(k){ if(blocked[k]===nick) delete blocked[k]; });
+    write(BLOCKED_KEY, blocked);
+    toast('Разбанен: '+nick, 'ok');
+    renderBans(); renderOrders();
+  }
+
+  /* ====== ВКЛАДКИ ====== */
+  function switchTab(tab){
+    state.tab = tab;
+    document.querySelectorAll('#tabs .tab').forEach(function(t){
+      t.classList.toggle('active', t.dataset.tab===tab);
+    });
+    $('#panel-orders').style.display   = tab==='orders' ? '' : 'none';
+    $('#panel-products').style.display = tab==='products' ? '' : 'none';
+    $('#panel-bans').style.display     = tab==='bans' ? '' : 'none';
+  }
+
+  /* ====== СОБЫТИЯ ====== */
+  function bind(){
+    $('#tabs').addEventListener('click', function(e){
+      var t = e.target.closest('.tab'); if(!t) return;
+      switchTab(t.dataset.tab);
+    });
+
+    // Поиск/фильтры заказов
+    $('#order-search').addEventListener('input', function(e){ state.orderSearch=e.target.value; renderOrders(); });
+    $('#order-status').addEventListener('change', function(e){ state.orderStatus=e.target.value; renderOrders(); });
+
+    // Очистка всех заказов
+    $('#clear-orders').addEventListener('click', function(){
+      if(!confirm('Удалить ВСЕ заказы?')) return;
+      write(ORDERS_KEY, []);
+      write(BLOCKED_KEY, {});
+      toast('Все заказы удалены');
+      renderOrders();
+    $('#export-orders').addEventListener('click', function(){
+      var all = read(ORDERS_KEY, []);
+      if(!all.length){ toast('Заказов нет', 'err'); return; }
+      var rows = [['ID','Дата','Покупатель','Статус','Товары','Сумма','Продавцы/координаты']];
+      all.forEach(function(o){
+        var items = o.items.map(function(i){ return i.name+' x'+i.qty; }).join('; ');
+        var sellers = o.items.map(function(i){ return i.seller+' ('+i.coords+')'; })
+          .filter(function(v,i,a){ return a.indexOf(v)===i; }).join('; ');
+        var date = new Date(o.createdAt||Date.now()).toLocaleString('ru-RU');
+        var status = o.status==='new'?'Новый':o.status==='taken'?'В доставке':'Доставлено';
+        rows.push([o.id, date, o.buyer, status, items, o.total, sellers]);
+      });
+      var csv = rows.map(function(r){
+        return r.map(function(c){
+          var s = String(c==null?'':c).replace(/"/g,'""');
+          return '"'+s+'"';
+        }).join(',');
+      }).join('\r\n');
+      var blob = new Blob(['\uFEFF'+csv], {type:'text/csv;charset=utf-8'});
+      var url = URL.createObjectURL(blob);
+      var a = document.createElement('a');
+      a.href = url;
+      a.download = 'orders_'+new Date().toISOString().slice(0,10)+'.csv';
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      toast('CSV выгружен');
+    });
+    });
+
+    
+
+    // Действия по заказам
+    $('#orders').addEventListener('click', function(e){
+      var del = e.target.closest('[data-del-order]');
+      var block = e.target.closest('[data-block-order]');
+      var unblock = e.target.closest('[data-unblock-order]');
+      var ban = e.target.closest('[data-ban]');
+
+      if(del){
+        if(!confirm('Удалить заказ?')) return;
+        var id = del.dataset.delOrder;
+        var all = read(ORDERS_KEY, []).filter(function(o){ return o.id!==id; });
+        write(ORDERS_KEY, all);
+        var blocked = read(BLOCKED_KEY, {}); delete blocked[id]; write(BLOCKED_KEY, blocked);
+        toast('Заказ удалён');
+        renderOrders();
+      }
+      if(block){
+        var bid = block.dataset.blockOrder;
+        var allO = read(ORDERS_KEY, []);
+        var target = allO.filter(function(o){ return o.id===bid; })[0];
+        if(!target) return;
+        var bl = read(BLOCKED_KEY, {}); bl[bid]=target.buyer; write(BLOCKED_KEY, bl);
+        toast('Заказ заблокирован');
+        renderOrders();
+      }
+      if(unblock){
+        var ubid = unblock.dataset.unblockOrder;
+        var bl2 = read(BLOCKED_KEY, {}); delete bl2[ubid]; write(BLOCKED_KEY, bl2);
+        toast('Заказ разблокирован');
+        renderOrders();
+      }
+      if(ban){
+        banNick(ban.dataset.ban);
+      }
+    });
+
+    // Товары
+    $('#prod-search').addEventListener('input', function(e){ state.prodSearch=e.target.value; renderProducts(); });
+    $('#add-product').addEventListener('click', function(){ openProdModal(null); });
+    $('#close-prod-modal').addEventListener('click', closeProdModal);
+    $('#cancel-prod-modal').addEventListener('click', closeProdModal);
+    $('#modal-overlay').addEventListener('click', closeProdModal);
+    $('#save-prod').addEventListener('click', saveProd);
+
+    $('#products').addEventListener('click', function(e){
+      var ed = e.target.closest('[data-edit]');
+      var del = e.target.closest('[data-del]');
+      if(ed) openProdModal(ed.dataset.edit);
+      if(del){
+        if(!confirm('Удалить товар?')) return;
+        var all = read(LOTS_KEY, []).filter(function(l){ return l.id!==del.dataset.del; });
+        write(LOTS_KEY, all);
+        toast('Товар удалён');
+        renderProducts();
+      }
+    });
+
+    // Баны
+    $('#add-ban').addEventListener('click', function(){
+      var v = $('#ban-input').value.trim();
+      if(!v){ toast('Введите ник', 'err'); return; }
+      banNick(v);
+      $('#ban-input').value='';
+    });
+    $('#bans').addEventListener('click', function(e){
+      var u = e.target.closest('[data-unban]');
+      if(u) unbanNick(u.dataset.unban);
+    });
+
+    document.addEventListener('keydown', function(e){
+      if(e.key==='Escape') closeProdModal();
+    });
+
+    window.addEventListener('storage', function(e){
+      if(e.key===ORDERS_KEY || e.key===BANS_KEY || e.key===BLOCKED_KEY) renderOrders();
+      if(e.key===LOTS_KEY) renderProducts();
+    });
+  }
+
+  // Старт
+  fillCatSelect();
+  renderOrders();
+  renderProducts();
+  renderBans();
+  bind();
+
+})();
+</script>
+</body>
+</html>
