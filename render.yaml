@@ -1,0 +1,22 @@
+# DEEPSLATE на Render — бесплатный вариант.
+# Как развернуть: New → Blueprint → выбрать репозиторий → Deploy Blueprint.
+# На бесплатном плане база стирается при каждом деплое, перезапуске и засыпании.
+services:
+  - type: web
+    name: deepslate
+    runtime: node
+    plan: free
+    buildCommand: npm ci
+    startCommand: npm start
+    healthCheckPath: /api/health
+    envVars:
+      - key: NODE_VERSION
+        value: 22.23.5
+      - key: SESSION_SECRET
+        generateValue: true
+      - key: ADMIN_PASSWORD
+        sync: false
+      - key: COURIER_PASSWORD
+        sync: false
+      - key: CLIENT_IP_HEADER
+        value: CF-Connecting-IP
