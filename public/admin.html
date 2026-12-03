@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="color-scheme" content="dark">
+<title>DEEPSLATE ADMIN</title>
+<link rel="icon" type="image/svg+xml" href="/favicon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/css/common.css">
+<link rel="stylesheet" href="/css/panel.css">
+</head>
+<body>
+
+<div class="login" id="login" hidden>
+  <form class="login-card" id="login-form">
+    <div class="logo">
+      <img src="https://raw.githubusercontent.com/InventivetalentDev/minecraft-assets/1.20.1/assets/minecraft/textures/block/netherite_block.png" alt="">
+      DEEPSLATE <b>ADMIN</b>
+    </div>
+    <h1>Вход в админ-панель</h1>
+    <p class="hint">Доступ только для администраторов сервера.</p>
+    <div class="field">
+      <label for="login-pass">Пароль</label>
+      <input type="password" id="login-pass" autocomplete="current-password" required>
+    </div>
+    <div class="login-err" id="login-err" role="alert"></div>
+    <button class="btn primary" type="submit">Войти</button>
+    <a class="btn" href="/index.html">← К маркету</a>
+  </form>
+</div>
+
+<div id="app" hidden>
+  <header>
+    <div class="logo">
+      <img src="https://raw.githubusercontent.com/InventivetalentDev/minecraft-assets/1.20.1/assets/minecraft/textures/block/netherite_block.png" alt="">
+      DEEPSLATE <b>ADMIN</b>
+    </div>
+    <div class="header-actions">
+      <a class="btn" href="/index.html">Витрина</a>
+      <a class="btn" href="/courier.html">Курьер</a>
+      <button class="btn danger" id="logout-btn" type="button">Выйти</button>
+    </div>
+  </header>
+
+  <main>
+    <div class="stats" id="stats"></div>
+
+    <div class="tabs" id="tabs">
+      <button class="tab active" data-tab="orders" type="button">Заказы <span class="n" id="n-orders">0</span></button>
+      <button class="tab" data-tab="products" type="button">Товары <span class="n" id="n-products">0</span></button>
+      <button class="tab" data-tab="bans" type="button">Баны <span class="n" id="n-bans">0</span></button>
+    </div>
+
+    <section id="panel-orders">
+      <div class="toolbar">
+        <input type="search" id="order-search" placeholder="Поиск по нику покупателя..." aria-label="Поиск по заказам">
+        <select id="order-status" aria-label="Фильтр по статусу">
+          <option value="all">Все статусы</option>
+          <option value="new">Новые</option>
+          <option value="taken">В доставке</option>
+          <option value="done">Доставлено</option>
+        </select>
+        <button class="btn danger" id="clear-done" type="button">Удалить завершённые</button>
+        <button class="btn danger" id="clear-orders" type="button">Очистить все</button>
+        <button class="btn green" id="export-orders" type="button">Экспорт CSV</button>
+      </div>
+      <div class="orders" id="orders"></div>
+    </section>
+
+    <section id="panel-products" hidden>
+      <div class="toolbar">
+        <input type="search" id="prod-search" placeholder="Поиск по названию или продавцу..." aria-label="Поиск по товарам">
+        <button class="btn primary" id="add-product" type="button">+ Добавить товар</button>
+      </div>
+      <div class="products" id="products"></div>
+    </section>
+
+    <section id="panel-bans" hidden>
+      <div class="toolbar">
+        <input type="text" id="ban-input" maxlength="24" placeholder="Ник игрока для бана..." aria-label="Ник игрока" autocomplete="off">
+        <button class="btn danger" id="add-ban" type="button">Забанить</button>
+      </div>
+      <div class="bans" id="bans"></div>
+    </section>
+  </main>
+</div>
+
+<div class="modal-overlay" id="modal-overlay"></div>
+<div class="modal" id="prod-modal" role="dialog" aria-modal="true" aria-labelledby="prod-modal-title">
+  <div class="modal-head">
+    <h3 id="prod-modal-title">Товар</h3>
+    <button class="modal-close" id="close-prod-modal" type="button" aria-label="Закрыть">✕</button>
+  </div>
+  <div class="modal-body">
+    <div class="field"><label for="pf-name">Название</label><input type="text" id="pf-name" maxlength="60"></div>
+    <div class="row-2">
+      <div class="field"><label for="pf-cat">Категория</label><select id="pf-cat"></select></div>
+      <div class="field"><label for="pf-price">Цена (алм.)</label><input type="number" id="pf-price" min="1" max="1000000" value="10"></div>
+    </div>
+    <div class="row-2">
+      <div class="field"><label for="pf-seller">Продавец</label><input type="text" id="pf-seller" maxlength="24" placeholder="Steve" autocomplete="off"></div>
+      <div class="field"><label for="pf-coords">Координаты / ПВЗ</label><input type="text" id="pf-coords" maxlength="80" placeholder="X: 100 Y: 64 Z: -200"></div>
+    </div>
+    <div class="row-2">
+      <div class="field"><label for="pf-qty">Кол-во</label><input type="number" id="pf-qty" min="0" max="100000" value="1"></div>
+      <div class="field"><label for="pf-rarity">Редкость</label><select id="pf-rarity"></select></div>
+    </div>
+    <div class="field">
+      <label for="pf-icon">URL иконки (PNG)</label>
+      <input type="url" id="pf-icon" placeholder="https://.../diamond.png">
+    </div>
+  </div>
+  <div class="modal-foot">
+    <button class="btn" id="cancel-prod-modal" type="button">Отмена</button>
+    <button class="btn primary" id="save-prod" type="button">Сохранить</button>
+  </div>
+</div>
+
+<div class="toasts" id="toasts"></div>
+<noscript><p style="padding:20px;text-align:center">Для работы админ-панели нужен JavaScript.</p></noscript>
+<script type="module" src="/js/admin.js"></script>
+</body>
+</html>

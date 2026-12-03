@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="color-scheme" content="dark">
+<title>DEEPSLATE COURIER</title>
+<link rel="icon" type="image/svg+xml" href="/favicon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/css/common.css">
+<link rel="stylesheet" href="/css/panel.css">
+</head>
+<body>
+
+<div class="login" id="login" hidden>
+  <form class="login-card" id="login-form">
+    <div class="logo">
+      <img src="https://raw.githubusercontent.com/InventivetalentDev/minecraft-assets/1.20.1/assets/minecraft/textures/item/elytra.png" alt="">
+      DEEPSLATE <b>COURIER</b>
+    </div>
+    <h1>Вход для курьеров</h1>
+    <p class="hint">Введите пароль, который выдал администратор.</p>
+    <div class="field">
+      <label for="login-pass">Пароль</label>
+      <input type="password" id="login-pass" autocomplete="current-password" required>
+    </div>
+    <div class="login-err" id="login-err" role="alert"></div>
+    <button class="btn primary" type="submit">Войти</button>
+    <a class="btn" href="/index.html">← К маркету</a>
+  </form>
+</div>
+
+<div id="app" hidden>
+  <header>
+    <div class="logo">
+      <img src="https://raw.githubusercontent.com/InventivetalentDev/minecraft-assets/1.20.1/assets/minecraft/textures/item/elytra.png" alt="">
+      DEEPSLATE <b>COURIER</b>
+    </div>
+    <div class="header-actions">
+      <a class="btn" href="/index.html">← К маркету</a>
+      <button class="btn danger" id="logout-btn" type="button">Выйти</button>
+    </div>
+  </header>
+
+  <main>
+    <div class="tabs" id="tabs">
+      <button class="tab active" data-st="new" type="button">Новые <span class="n" id="c-new">0</span></button>
+      <button class="tab" data-st="taken" type="button">В доставке <span class="n" id="c-taken">0</span></button>
+      <button class="tab" data-st="done" type="button">Доставлено <span class="n" id="c-done">0</span></button>
+      <button class="tab" data-st="all" type="button">Все <span class="n" id="c-all">0</span></button>
+    </div>
+    <div class="orders" id="orders"></div>
+  </main>
+</div>
+
+<div class="toasts" id="toasts"></div>
+<noscript><p style="padding:20px;text-align:center">Для работы панели нужен JavaScript.</p></noscript>
+<script type="module" src="/js/courier.js"></script>
+</body>
+</html>

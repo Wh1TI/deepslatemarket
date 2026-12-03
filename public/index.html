@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="color-scheme" content="dark">
+<title>DEEPSLATE MARKET</title>
+<link rel="icon" type="image/svg+xml" href="/favicon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/css/common.css">
+<link rel="stylesheet" href="/css/market.css">
+</head>
+<body>
+
+<header>
+  <div class="logo">
+    <img src="https://raw.githubusercontent.com/InventivetalentDev/minecraft-assets/1.20.1/assets/minecraft/textures/block/deepslate_diamond_ore.png" alt="">
+    <span>DEEPSLATE <b>MARKET</b></span>
+  </div>
+  <div class="search">
+    <span class="ic" aria-hidden="true">⌕</span>
+    <input type="search" id="search" placeholder="Поиск по товарам и продавцам..." aria-label="Поиск по товарам">
+  </div>
+  <div class="actions">
+    <button class="btn primary" id="open-create-btn" type="button">+ Выставить лот</button>
+    <button class="btn" id="open-cart-btn" type="button">
+      <img class="ic" src="https://raw.githubusercontent.com/InventivetalentDev/minecraft-assets/1.20.1/assets/minecraft/textures/block/composter_side.png" alt="">
+      Корзина <span id="cart-count" class="count">0</span>
+    </button>
+  </div>
+</header>
+
+<div class="filters-wrap">
+  <div class="filters" id="filters" role="group" aria-label="Категории"></div>
+</div>
+
+<div class="sortbar">
+  <select id="sort-select" aria-label="Сортировка">
+    <option value="default">По умолчанию</option>
+    <option value="price-asc">Цена ↑</option>
+    <option value="price-desc">Цена ↓</option>
+    <option value="name-asc">Название А→Я</option>
+    <option value="name-desc">Название Я→А</option>
+    <option value="qty-desc">Количество ↓</option>
+  </select>
+</div>
+
+<main>
+  <div class="board" id="grid"><div class="empty">Загрузка…</div></div>
+</main>
+
+<div class="modal-overlay" id="modal-overlay"></div>
+<div class="modal" id="create-modal" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+  <div class="modal-head">
+    <h3 id="modal-title">Новый <span>лот</span></h3>
+    <button class="modal-close" id="close-modal-btn" type="button" aria-label="Закрыть">✕</button>
+  </div>
+  <div class="modal-body">
+    <div class="field">
+      <label for="f-name">Название товара *</label>
+      <input type="text" id="f-name" maxlength="60" placeholder="Например, Алмазная кирка">
+    </div>
+    <div class="field">
+      <label>Иконка товара</label>
+      <div class="icon-grid" id="icon-grid"></div>
+      <input type="url" id="f-icon-url" placeholder="или вставь URL своей PNG-иконки (https://)" aria-label="URL своей иконки">
+    </div>
+    <div class="row-3">
+      <div class="field"><label for="f-qty">Кол-во *</label><input type="number" id="f-qty" min="1" max="100000" value="1"></div>
+      <div class="field"><label for="f-price">Цена (алм.) *</label><input type="number" id="f-price" min="1" max="1000000" value="10"></div>
+      <div class="field"><label for="f-seller">Ник *</label><input type="text" id="f-seller" maxlength="24" placeholder="Steve" autocomplete="off"></div>
+    </div>
+    <div class="row-2">
+      <div class="field"><label for="f-cat">Категория *</label><select id="f-cat"></select></div>
+      <div class="field"><label for="f-rarity">Редкость</label><select id="f-rarity"></select></div>
+    </div>
+    <div class="field">
+      <label for="f-coords">Координаты / место получения *</label>
+      <input type="text" id="f-coords" maxlength="80" placeholder="X: 120 Y: 64 Z: -340">
+    </div>
+  </div>
+  <div class="modal-foot">
+    <button class="btn" id="cancel-modal-btn" type="button">Отмена</button>
+    <button class="btn primary" id="submit-lot-btn" type="button">Выставить</button>
+  </div>
+</div>
+
+<div class="overlay" id="overlay"></div>
+<aside class="cart" id="cart" aria-label="Корзина">
+  <div class="cart-head">
+    <h3>Корзина <span>(<span id="cart-head-count">0</span>)</span></h3>
+    <button class="cart-close" id="close-cart-btn" type="button" aria-label="Закрыть корзину">✕</button>
+  </div>
+  <div class="cart-items" id="cart-items"></div>
+  <div class="cart-foot">
+    <div class="field">
+      <label for="buyer-nick">Ваш ник (для курьера)</label>
+      <input type="text" id="buyer-nick" maxlength="24" placeholder="Steve" autocomplete="off">
+    </div>
+    <div class="cart-total">
+      <span class="label">Итого</span>
+      <span class="val" id="cart-total"></span>
+    </div>
+    <button class="btn primary" id="checkout-btn" type="button">Оформить заказ</button>
+  </div>
+</aside>
+
+<div class="toasts" id="toasts"></div>
+<noscript><p style="padding:20px;text-align:center">Для работы маркета нужен JavaScript.</p></noscript>
+<script type="module" src="/js/market.js"></script>
+</body>
+</html>

@@ -1,0 +1,133 @@
+/* DEEPSLATE — панели курьера и админа: статистика, заказы, товары, баны */
+
+main { max-width: 1200px; margin: 0 auto; padding: 22px 4%; }
+
+/* ---------- Статистика ---------- */
+
+.stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 10px; margin-bottom: 20px; }
+.stat { background: var(--panel); border: 1px solid var(--border); border-radius: var(--radius); padding: 12px 14px; }
+.stat .label { font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: .5px; color: var(--text-dim); }
+.stat .value { font-size: 20px; font-weight: 700; margin-top: 4px; font-variant-numeric: tabular-nums; }
+.stat .value.gold { color: var(--gold); display: inline-flex; align-items: center; gap: 6px; }
+.stat .value img { width: 16px; height: 16px; }
+
+/* ---------- Панель инструментов ---------- */
+
+.toolbar { display: flex; gap: 10px; margin-bottom: 16px; flex-wrap: wrap; align-items: center; }
+.toolbar input {
+  flex: 1 1 240px;
+  min-width: 180px;
+  padding: 9px 12px;
+  font-size: 14px;
+  background: rgba(255, 255, 255, .04);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  color: var(--text);
+  outline: none;
+}
+.toolbar input:focus { border-color: var(--accent); }
+.toolbar select {
+  height: 36px;
+  padding: 0 12px;
+  font-size: 13px;
+  background: rgba(255, 255, 255, .04);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  color: var(--text);
+  outline: none;
+}
+.toolbar select:focus { border-color: var(--accent); }
+.toolbar .spacer { flex: 1 1 auto; }
+
+/* ---------- Заказы ---------- */
+
+.orders { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 14px; }
+.order {
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.order.blocked { opacity: .6; }
+.order .head { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; }
+.order .oid { font-size: 11px; color: var(--text-dim); font-family: var(--mono); }
+.order .buyer { font-size: 13px; color: var(--text-dim); }
+.order .buyer b { color: var(--text); }
+.order .flag { font-size: 11px; font-weight: 600; margin-left: 6px; }
+.order .flag.ban { color: var(--danger); }
+.order .flag.block { color: var(--gold); }
+.order .items { display: flex; flex-direction: column; gap: 6px; padding-top: 10px; border-top: 1px solid var(--border); }
+.order .item { display: flex; align-items: center; gap: 8px; font-size: 12px; }
+.order .item img { width: 20px; height: 20px; flex-shrink: 0; }
+.order .item .it-name { flex: 1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.order .item .it-qty { color: var(--text-dim); }
+.order .meta { font-size: 11px; color: var(--text-dim); padding-top: 8px; border-top: 1px solid var(--border); line-height: 1.6; }
+.order .meta b { color: var(--text); }
+.order .foot {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  padding-top: 10px;
+  border-top: 1px solid var(--border);
+  flex-wrap: wrap;
+}
+.order .sum { font-size: 14px; font-weight: 700; color: var(--gold); display: inline-flex; align-items: center; gap: 4px; }
+.order .sum img { width: 14px; height: 14px; }
+.order .actions { display: flex; gap: 6px; flex-wrap: wrap; }
+.order .admin-actions { display: flex; gap: 6px; flex-wrap: wrap; padding-top: 10px; border-top: 1px solid var(--border); }
+.order .muted { font-size: 12px; color: var(--text-dim); }
+
+/* ---------- Товары ---------- */
+
+.products { display: flex; flex-direction: column; gap: 10px; }
+.prod {
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 10px;
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+.prod .ico {
+  width: 42px;
+  height: 42px;
+  flex-shrink: 0;
+  background: rgba(255, 255, 255, .04);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.prod .ico img { width: 26px; height: 26px; }
+.prod .pname { flex: 1 1 200px; min-width: 150px; font-weight: 600; }
+.prod .pmeta { font-size: 12px; color: var(--text-dim); flex: 0 0 auto; }
+.prod .pprice { font-weight: 700; color: var(--gold); flex: 0 0 auto; }
+.prod .actions { display: flex; gap: 6px; margin-left: auto; }
+
+/* ---------- Баны ---------- */
+
+.bans { display: flex; flex-direction: column; gap: 10px; }
+.ban {
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 12px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.ban .nick { font-weight: 600; }
+.ban .date { font-size: 11px; color: var(--text-dim); }
+
+@media (max-width: 600px) {
+  .orders { grid-template-columns: 1fr; }
+}
